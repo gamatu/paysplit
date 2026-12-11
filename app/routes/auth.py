@@ -6,6 +6,7 @@ from app.core.database import get_db
 from app.core.security import hash_password, create_access_token
 from app.models import User
 from app.schemas.user import UserCreate, UserResponse, TokenResponse
+from app.core.dependencies import get_current_user
 
 router = APIRouter(
     prefix="/auth",
@@ -72,3 +73,6 @@ def login(user_data: UserLogin, db: Session = Depends(get_db)):
         "access_token": access_token,
         "token_type": "bearer"
     }
+@router.get("/me", response_model=UserResponse)
+def get_me(current_user: User = Depends(get_current_user)):
+    return current_user
